@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCan Education Group</title>
+  <style>
+    /* ─── Reset & Base ──────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy:       #0a1628;
+      --navy-mid:   #112240;
+      --navy-light: #1a3460;
+      --gold:       #c9a84c;
+      --gold-light: #e6c87a;
+      --gold-pale:  #f5e6b8;
+      --white:      #ffffff;
+      --off-white:  #f0f4f8;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--navy);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ─── Stage ─────────────────────────────────────────────────── */
+    #stage {
+      position: relative;
+      width: 100%; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Subtle radial glow behind each scene */
+    #stage::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 55% at 50% 50%,
+        rgba(201,168,76,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Decorative corner lines */
+    .corner {
+      position: absolute;
+      width: 60px; height: 60px;
+      opacity: .35;
+    }
+    .corner--tl { top: 28px; left: 28px;
+      border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .corner--tr { top: 28px; right: 28px;
+      border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+    .corner--bl { bottom: 28px; left: 28px;
+      border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .corner--br { bottom: 28px; right: 28px;
+      border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+
+    /* ─── Scene base ────────────────────────────────────────────── */
+    .scene {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scene.active { pointer-events: auto; }
+
+    /* ─── SCENE 1 – Logo ────────────────────────────────────────── */
+    #scene1 .logo-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 18px;
+    }
+
+    .logo-emblem {
+      width: 100px; height: 100px;
+      position: relative;
+      opacity: 0;
+      transform: scale(.6);
+    }
+    /* Outer ring */
+    .logo-emblem .ring {
+      position: absolute; inset: 0;
+      border: 3px solid var(--gold);
+      border-radius: 50%;
+    }
+    /* Inner diamond */
+    .logo-emblem .diamond {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 42px; height: 42px;
+      border: 2px solid var(--gold-light);
+      transform: translate(-50%,-50%) rotate(45deg);
+    }
+    /* E letter mark */
+    .logo-emblem .letter {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-family: 'Georgia', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-size: clamp(42px, 8vw, 78px);
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: var(--white);
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    .brand-name span { color: var(--gold); }
+
+    .divider {
+      width: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 4px 0;
+    }
+
+    .tagline {
+      font-size: clamp(14px, 2.5vw, 20px);
+      letter-spacing: .32em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0;
+      transform: translateY(10px);
+      font-style: italic;
+    }
+
+    .sub-tagline {
+      font-size: clamp(11px, 1.6vw, 15px);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.45);
+      opacity: 0;
+      margin-top: 6px;
+    }
+
+    /* ─── SCENE 2 – Programme Icons ─────────────────────────────── */
+    #scene2 .scene2-title {
+      font-size: clamp(12px, 1.8vw, 16px);
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      margin-bottom: 48px;
+    }
+
+    .icons-row {
+      display: flex;
+      gap: clamp(28px, 6vw, 72px);
+      align-items: flex-start;
+    }
+
+    .icon-card {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 18px;
+      opacity: 0;
+      transform: translateY(30px);
+      width: clamp(100px, 16vw, 150px);
+    }
+
+    .icon-circle {
+      width: clamp(72px, 10vw, 100px);
+      height: clamp(72px, 10vw, 100px);
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: rgba(201,168,76,.07);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      transition: box-shadow .3s;
+    }
+    .icon-circle::after {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,.2);
+    }
+
+    .icon-svg {
+      width: 44%; height: 44%;
+      fill: none;
+      stroke: var(--gold-light);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-label {
+      font-size: clamp(11px, 1.5vw, 14px);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--off-white);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .icon-label strong {
+      display: block;
+      color: var(--white);
+      font-size: clamp(13px, 1.8vw, 17px);
+      letter-spacing: .1em;
+      margin-bottom: 4px;
+      font-family: 'Georgia', serif;
+    }
+
+    /* ─── SCENE 3 – Stats ───────────────────────────────────────── */
+    #scene3 .scene3-title {
+      font-size: clamp(12px, 1.8vw, 16px);
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      margin-bottom: 52px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: clamp(24px, 5vw, 64px);
+      align-items: stretch;
+    }
+
+    .stat-card {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 12px;
+      opacity: 0;
+      transform: scale(.85);
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(201,168,76,.25);
+      border-radius: 8px;
+      padding: clamp(22px, 3.5vw, 36px) clamp(18px, 3vw, 32px);
+      min-width: clamp(120px, 18vw, 180px);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      transform: scaleX(0);
+      transform-origin: center;
+    }
+    .stat-card.revealed::before {
+      animation: barExpand .6s .1s forwards ease-out;
+    }
+    @keyframes barExpand {
+      to { transform: scaleX(1); }
+    }
+
+    .stat-number {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      letter-spacing: -.01em;
+    }
+    .stat-unit {
+      font-size: .45em;
+      font-weight: 400;
+      vertical-align: super;
+      color: var(--gold-light);
+    }
+    .stat-desc {
+      font-size: clamp(10px, 1.4vw, 13px);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.6);
+      text-align: center;
+      line-height: 1.6;
+    }
+    .stat-badge {
+      font-size: clamp(9px, 1.2vw, 11px);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--navy-mid);
+      background: var(--gold);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    /* ─── SCENE 4 – Closing CTA ─────────────────────────────────── */
+    #scene4 .cta-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 20px;
+    }
+
+    .cta-eyebrow {
+      font-size: clamp(10px, 1.5vw, 13px);
+      letter-spacing: .4em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.4);
+      opacity: 0;
+    }
+
+    .cta-main {
+      font-size: clamp(22px, 4.5vw, 52px);
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: .06em;
+      text-align: center;
+      line-height: 1.25;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .cta-main em {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .cta-location {
+      display: flex; align-items: center; gap: 10px;
+      font-size: clamp(13px, 2vw, 19px);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .cta-location .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Pulse ring animation on CTA box */
+    .cta-box {
+      position: relative;
+      margin-top: 12px;
+      padding: clamp(14px, 2.5vw, 22px) clamp(28px, 5vw, 56px);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      opacity: 0;
+      transform: scale(.94);
+    }
+    .cta-box-text {
+      font-size: clamp(10px, 1.4vw, 13px);
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .cta-box::after {
+      content: '';
+      position: absolute; inset: 0;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      opacity: 0;
+    }
+    .cta-box.pulsing::after {
+      animation: pulseRing 2s 1s ease-out infinite;
+    }
+    @keyframes pulseRing {
+      0%   { opacity: .7; transform: scale(1); }
+      100% { opacity: 0;  transform: scale(1.25); }
+    }
+
+    .cta-year {
+      font-size: clamp(10px, 1.3vw, 12px);
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.3);
+      opacity: 0;
+      margin-top: 6px;
+    }
+
+    /* ─── Progress bar ──────────────────────────────────────────── */
+    #progress {
+      position: fixed;
+      bottom: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      width: 0%;
+      transition: width linear;
+      z-index: 100;
+    }
+
+    /* ─── Scene indicator dots ──────────────────────────────────── */
+    #dots {
+      position: fixed;
+      bottom: 20px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 8px;
+      z-index: 100;
+    }
+    .dot-ind {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(201,168,76,.3);
+      transition: background .4s, transform .4s;
+    }
+    .dot-ind.on {
+      background: var(--gold);
+      transform: scale(1.4);
+    }
+
+    /* ─── Particle canvas ───────────────────────────────────────── */
+    #particles {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .55;
+    }
+
+    /* ─── Replay hint ───────────────────────────────────────────── */
+    #replay {
+      position: fixed;
+      top: 22px; right: 28px;
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(201,168,76,.45);
+      cursor: pointer;
+      z-index: 200;
+      transition: color .3s;
+    }
+    #replay:hover { color: var(--gold); }
+
+    /* ensure scenes sit above canvas */
+    .scene, .corner, #dots, #progress, #replay {
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- Corner decorations -->
+<div class="corner corner--tl"></div>
+<div class="corner corner--tr"></div>
+<div class="corner corner--bl"></div>
+<div class="corner corner--br"></div>
+
+<div id="stage">
+
+  <!-- ── Scene 1: Logo ─────────────────────────────────────── -->
+  <section class="scene" id="scene1">
+    <div class="logo-wrap">
+      <div class="logo-emblem">
+        <div class="ring"></div>
+        <div class="diamond"></div>
+        <div class="letter">E</div>
+      </div>
+      <div class="brand-name">Edu<span>Can</span></div>
+      <div class="divider"></div>
+      <div class="tagline">Where English Begins</div>
+      <div class="sub-tagline">Education Group &nbsp;·&nbsp; Kuala Lumpur</div>
+    </div>
+  </section>
+
+  <!-- ── Scene 2: Programmes ───────────────────────────────── -->
+  <section class="scene" id="scene2">
+    <div class="scene2-title">Our Programmes</div>
+    <div class="icons-row">
+
+      <div class="icon-card" id="ic1">
+        <div class="icon-circle">
+          <!-- Academic / mortar board -->
+          <svg class="icon-svg" viewBox="0 0 48 48">
+            <polygon points="24,8 44,18 24,28 4,18" stroke-linejoin="round"/>
+            <path d="M12 22v10c0 5 12 8 12 8s12-3 12-8V22"/>
+            <line x1="44" y1="18" x2="44" y2="32"/>
+            <circle cx="44" cy="33" r="2" fill="var(--gold-light)" stroke="none"/>
+          </svg>
+        </div>
+        <div class="icon-label">
+          <strong>Academic</strong>
+          English Programme
+        </div>
+      </div>
+
+      <div class="icon-card" id="ic2">
+        <div class="icon-circle">
+          <!-- Short course / lightning bolt -->
+          <svg class="icon-svg" viewBox="0 0 48 48">
+            <path d="M28 6L14 26h12l-6 16 20-22H28L34 6z"/>
+          </svg>
+        </div>
+        <div class="icon-label">
+          <strong>Short Course</strong>
+          Intensive Skills
+        </div>
+      </div>
+
+      <div class="icon-card" id="ic3">
+        <div class="icon-circle">
+          <!-- Experience / camp tent + star -->
+          <svg class="icon-svg" viewBox="0 0 48 48">
+            <polyline points="4,38 24,10 44,38"/>
+            <line x1="10" y1="38" x2="38" y2="38"/>
+            <line x1="24" y1="10" x2="24" y2="22"/>
+            <circle cx="24" cy="7" r="3" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="icon-label">
+          <strong>Experience</strong>
+          Language Camp
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Scene 3: Stats ────────────────────────────────────── -->
+  <section class="scene" id="scene3">
+    <div class="scene3-title">The EduCan Standard</div>
+    <div class="stats-row">
+
+      <div class="stat-card" id="st1">
+        <div class="stat-number">16</div>
+        <div class="stat-desc">Students Max<br>Per Class</div>
+        <div class="stat-badge">Small Group</div>
+      </div>
+
+      <div class="stat-card" id="st2">
+        <div class="stat-number">22<span class="stat-unit">hrs</span></div>
+        <div class="stat-desc">Contact Hours<br>Per Week</div>
+        <div class="stat-badge">Intensive</div>
+      </div>
+
+      <div class="stat-card" id="st3">
+        <div class="stat-number">CEFR</div>
+        <div class="stat-desc">Aligned<br>Curriculum</div>
+        <div class="stat-badge">Recognised</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Scene 4: CTA ──────────────────────────────────────── -->
+  <section class="scene" id="scene4">
+    <div class="cta-wrap">
+      <div class="cta-eyebrow">Enrolment Open — Mid 2026</div>
+      <div class="cta-main">Now <em>Enrolling</em></div>
+      <div class="cta-location">
+        <span class="dot"></span>
+        Bukit Bintang, Kuala Lumpur
+        <span class="dot"></span>
+      </div>
+      <div class="cta-box" id="ctaBox">
+        <span class="cta-box-text">EduCan Education Group</span>
+      </div>
+      <div class="cta-year">Premium English Language Centre &nbsp;·&nbsp; Est. 2026</div>
+    </div>
+  </section>
+
+</div><!-- /stage -->
+
+<div id="progress"></div>
+
+<div id="dots">
+  <div class="dot-ind" id="d1"></div>
+  <div class="dot-ind" id="d2"></div>
+  <div class="dot-ind" id="d3"></div>
+  <div class="dot-ind" id="d4"></div>
+</div>
+
+<div id="replay" title="Replay animation">&#9654; Replay</div>
+
+<script>
+/* ─── Tiny animation utility ───────────────────────────────────── */
+function animate(el, props, duration, delay, easing, onDone) {
+  if (!el) return;
+  el.style.transition = 'none';
+  el.style.opacity = props.fromOpacity != null ? props.fromOpacity : el.style.opacity;
+  el.style.transform = props.fromTransform || el.style.transform;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.style.transition =
+        `opacity ${duration}ms ${easing||'ease'} ${delay}ms, ` +
+        `transform ${duration}ms ${easing||'ease'} ${delay}ms`;
+      el.style.opacity = props.opacity != null ? props.opacity : '';
+      el.style.transform = props.transform || '';
+      if (onDone) setTimeout(onDone, duration + delay);
+    });
+  });
+}
+
+/* ─── CSS keyframe trigger helper ──────────────────────────────── */
+function addClass(el, cls, delay) {
+  setTimeout(() => el && el.classList.add(cls), delay);
+}
+
+/* ─── Progress bar ──────────────────────────────────────────────── */
+const progressEl = document.getElementById('progress');
+let progressTimer = null;
+
+function runProgress(totalMs) {
+  clearInterval(progressTimer);
+  progressEl.style.transition = 'none';
+  progressEl.style.width = '0%';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      progressEl.style.transition = `width ${totalMs}ms linear`;
+      progressEl.style.width = '100%';
+    });
+  });
+}
+
+/* ─── Dot indicators ────────────────────────────────────────────── */
+function setDot(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('d'+i).classList.toggle('on', i === n);
+  });
+}
+
+/* ─── Scene manager ─────────────────────────────────────────────── */
+const scenes = [
+  document.getElementById('scene1'),
+  document.getElementById('scene2'),
+  document.getElementById('scene3'),
+  document.getElementById('scene4'),
+];
+
+function hideAll() {
+  scenes.forEach(s => {
+    s.style.opacity = '0';
+    s.style.pointerEvents = 'none';
+    s.classList.remove('active');
+  });
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SCENE 1 – Logo                          total ~6 s
+───────────────────────────────────────────────────────────────────*/
+function playScene1(onEnd) {
+  const s = scenes[0];
+  hideAll();
+  setDot(1);
+  s.style.opacity = '1';
+  s.classList.add('active');
+
+  const emblem = s.querySelector('.logo-emblem');
+  const name   = s.querySelector('.brand-name');
+  const div    = s.querySelector('.divider');
+  const tag    = s.querySelector('.tagline');
+  const sub    = s.querySelector('.sub-tagline');
+
+  // reset
+  [emblem,name,tag,sub].forEach(el => {
+    el.style.transition = 'none';
+    el.style.opacity = '0';
+  });
+  emblem.style.transform = 'scale(.6)';
+  name.style.transform = 'translateY(22px)';
+  tag.style.transform = 'translateY(10px)';
+  div.style.width = '0';
+  div.style.transition = 'none';
+
+  // Emblem scale + fade
+  animate(emblem,
+    { fromOpacity:0, fromTransform:'scale(.6)', opacity:1, transform:'scale(1)' },
+    800, 300, 'cubic-bezier(.34,1.56,.64,1)');
+
+  // Brand name slide
+  animate(name,
+    { fromOpacity:0, fromTransform:'translateY(22px)', opacity:1, transform:'translateY(0)' },
+    700, 900, 'ease-out');
+
+  // Divider grow
+  setTimeout(() => {
+    div.style.transition = 'width 600ms ease-in-out 0ms';
+    div.style.width = '260px';
+  }, 1400);
+
+  // Tagline
+  animate(tag,
+    { fromOpacity:0, fromTransform:'translateY(10px)', opacity:1, transform:'translateY(0)' },
+    600, 1700, 'ease-out');
+
+  // Sub-tagline
+  animate(sub, { fromOpacity:0, opacity:1 }, 700, 2400, 'ease');
+
+  // Fade out whole scene at end
+  setTimeout(() => {
+    s.style.transition = 'opacity 700ms ease';
+    s.style.opacity = '0';
+    setTimeout(onEnd, 700);
+  }, 5500);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SCENE 2 – Programmes                    total ~7 s
+───────────────────────────────────────────────────────────────────*/
+function playScene2(onEnd) {
+  const s = scenes[1];
+  hideAll();
+  setDot(2);
+  s.style.opacity = '1';
+  s.classList.add('active');
+
+  const title = s.querySelector('.scene2-title');
+  const cards = [
+    document.getElementById('ic1'),
+    document.getElementById('ic2'),
+    document.getElementById('ic3'),
+  ];
+
+  // reset
+  title.style.transition = 'none'; title.style.opacity = '0';
+  cards.forEach(c => {
+    c.style.transition = 'none';
+    c.style.opacity = '0';
+    c.style.transform = 'translateY(30px)';
+  });
+
+  animate(title, { fromOpacity:0, opacity:1 }, 600, 400, 'ease');
+
+  const cardDelay = [900, 1500, 2100];
+  cards.forEach((c, i) => {
+    animate(c,
+      { fromOpacity:0, fromTransform:'translateY(30px)', opacity:1, transform:'translateY(0)' },
+      700, cardDelay[i], 'cubic-bezier(.34,1.4,.64,1)');
+  });
+
+  setTimeout(() => {
+    s.style.transition = 'opacity 700ms ease';
+    s.style.opacity = '0';
+    setTimeout(onEnd, 700);
+  }, 6300);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SCENE 3 – Stats                         total ~7 s
+───────────────────────────────────────────────────────────────────*/
+function playScene3(onEnd) {
+  const s = scenes[2];
+  hideAll();
+  setDot(3);
+  s.style.opacity = '1';
+  s.classList.add('active');
+
+  const title = s.querySelector('.scene3-title');
+  const stats = [
+    document.getElementById('st1'),
+    document.getElementById('st2'),
+    document.getElementById('st3'),
+  ];
+
+  title.style.transition = 'none'; title.style.opacity = '0';
+  stats.forEach(c => {
+    c.style.transition = 'none';
+    c.style.opacity = '0';
+    c.style.transform = 'scale(.85)';
+    c.classList.remove('revealed');
+  });
+
+  animate(title, { fromOpacity:0, opacity:1 }, 600, 300, 'ease');
+
+  const sDelay = [700, 1150, 1600];
+  stats.forEach((c, i) => {
+    animate(c,
+      { fromOpacity:0, fromTransform:'scale(.85)', opacity:1, transform:'scale(1)' },
+      600, sDelay[i], 'cubic-bezier(.34,1.3,.64,1)',
+      () => addClass(c, 'revealed', 0));
+  });
+
+  setTimeout(() => {
+    s.style.transition = 'opacity 700ms ease';
+    s.style.opacity = '0';
+    setTimeout(onEnd, 700);
+  }, 6300);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SCENE 4 – CTA                           total ~8 s
+───────────────────────────────────────────────────────────────────*/
+function playScene4(onEnd) {
+  const s = scenes[3];
+  hideAll();
+  setDot(4);
+  s.style.opacity = '1';
+  s.classList.add('active');
+
+  const eyebrow  = s.querySelector('.cta-eyebrow');
+  const main     = s.querySelector('.cta-main');
+  const location = s.querySelector('.cta-location');
+  const box      = document.getElementById('ctaBox');
+  const year     = s.querySelector('.cta-year');
+
+  [eyebrow,main,location,box,year].forEach(el => {
+    el.style.transition = 'none'; el.style.opacity = '0';
+  });
+  main.style.transform = 'translateY(18px)';
+  location.style.transform = 'translateY(10px)';
+  box.style.transform = 'scale(.94)';
+  box.classList.remove('pulsing');
+
+  animate(eyebrow, { fromOpacity:0, opacity:1 }, 600, 400, 'ease');
+  animate(main,
+    { fromOpacity:0, fromTransform:'translateY(18px)', opacity:1, transform:'translateY(0)' },
+    700, 900, 'ease-out');
+  animate(location,
+    { fromOpacity:0, fromTransform:'translateY(10px)', opacity:1, transform:'translateY(0)' },
+    600, 1500, 'ease-out');
+  animate(box,
+    { fromOpacity:0, fromTransform:'scale(.94)', opacity:1, transform:'scale(1)' },
+    700, 2100, 'ease-out',
+    () => addClass(box, 'pulsing', 0));
+  animate(year, { fromOpacity:0, opacity:1 }, 600, 2700, 'ease');
+
+  setTimeout(() => {
+    s.style.transition = 'opacity 900ms ease';
+    s.style.opacity = '0';
+    setTimeout(onEnd, 900);
+  }, 7200);
+}
+
+/* ─── Master loop ───────────────────────────────────────────────── */
+const TOTAL_MS = 6200 + 7000 + 7000 + 8100; // ~28 s
+
+function startLoop() {
+  runProgress(TOTAL_MS);
+  playScene1(() =>
+    playScene2(() =>
+      playScene3(() =>
+        playScene4(() => {
+          setTimeout(startLoop, 600); // brief pause before loop
+        })
+      )
+    )
+  );
+}
+
+document.getElementById('replay').addEventListener('click', startLoop);
+
+/* ─── Particle system ───────────────────────────────────────────── */
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const COUNT = 55;
+  for (let i = 0; i < COUNT; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.4 + .4,
+      vx: (Math.random() - .5) * .18,
+      vy: (Math.random() - .5) * .18,
+      alpha: Math.random() * .35 + .05,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W;
+      if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H;
+      if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,168,76,${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── Kick off ──────────────────────────────────────────────────── */
+window.addEventListener('load', () => setTimeout(startLoop, 300));
+</script>
+</body>
+</html>
